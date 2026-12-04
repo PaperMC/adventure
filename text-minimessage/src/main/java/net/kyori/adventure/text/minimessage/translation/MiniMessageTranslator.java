@@ -200,11 +200,16 @@ public abstract class MiniMessageTranslator implements Translator {
       resultingComponent = this.miniMessage.deserialize(miniMessageString, target, new ArgumentTag(indexedArguments, tagResolverBuilder.build()));
     }
 
+    final List<Component> children = component.children();
+    if (!children.isEmpty() && !resultingComponent.style().isEmpty()) {
+      resultingComponent = Component.textOfChildren(resultingComponent);
+    }
+
     final Style style = component.style();
     if (!style.isEmpty()) {
       resultingComponent = resultingComponent.applyFallbackStyle(style);
     }
 
-    return resultingComponent.append(component.children());
+    return resultingComponent.append(children);
   }
 }

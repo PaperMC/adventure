@@ -31,6 +31,7 @@ import net.kyori.adventure.pointer.Pointered;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TranslatableComponent;
 import net.kyori.adventure.text.event.HoverEvent;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.minimessage.tag.Tag;
 import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
@@ -179,6 +180,40 @@ public class MiniMessageTranslatorTest extends AbstractTest {
           .key("<arg:0> is ")
           .arguments(Component.text("Kezz"))
           .append(Component.translatable("<arg:0>", Component.text("cool!")))
+          .build()
+      )
+    );
+  }
+
+  @Test
+  public void testChildrenStyle() {
+    assertEquals(
+      Component.text()
+        .append(Component.text("Kezz", NamedTextColor.RED))
+        .append(Component.text(" is cool!"))
+        .build(),
+      this.translate(
+        Component.translatable()
+          .key("<red>Kezz")
+          .append(Component.text(" is cool!"))
+          .build()
+      )
+    );
+
+    final Component name = Component.text("Kezz", NamedTextColor.RED)
+      .hoverEvent(HoverEvent.showText(Component.text("Kezz")));
+    assertEquals(
+      Component.text()
+        .color(NamedTextColor.GRAY)
+        .append(name)
+        .append(Component.text(" is cool!"))
+        .build(),
+      this.translate(
+        Component.translatable()
+          .key("<arg:0>")
+          .arguments(name)
+          .color(NamedTextColor.GRAY)
+          .append(Component.text(" is cool!"))
           .build()
       )
     );
