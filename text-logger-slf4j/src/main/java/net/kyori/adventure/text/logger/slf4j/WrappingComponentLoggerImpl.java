@@ -31,6 +31,7 @@ import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.Marker;
 import org.slf4j.event.Level;
+import org.slf4j.helpers.MessageFormatter;
 import org.slf4j.spi.LocationAwareLogger;
 
 @SuppressWarnings("OverridingMethodInconsistentArgumentNamesChecker") // This false flags basically every method here.
@@ -80,6 +81,19 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     }
 
     return writable;
+  }
+
+  private void log(final @Nullable Marker marker, final int level, final String message, final @Nullable Object... arguments) {
+    final @Nullable Object[] serialized = arguments == null ? null : this.maybeSerialize(arguments);
+    final Throwable throwable = serialized == null ? null : MessageFormatter.getThrowableCandidate(serialized);
+    ((LocationAwareLogger) this.logger).log(
+      marker,
+      FQCN,
+      level,
+      message,
+      throwable == null ? serialized : MessageFormatter.trimmedCopy(serialized),
+      throwable
+    );
   }
 
   // Basic methods, plain delegation
@@ -183,14 +197,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isTraceEnabled()) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        null,
-        FQCN,
-        LocationAwareLogger.TRACE_INT,
-        format,
-        new Object[] {this.maybeSerialize(arg)},
-        null
-      );
+      this.log(null, LocationAwareLogger.TRACE_INT, format, arg);
     } else {
       this.logger.trace(format, this.maybeSerialize(arg));
     }
@@ -201,14 +208,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isTraceEnabled()) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        null,
-        FQCN,
-        LocationAwareLogger.TRACE_INT,
-        format,
-        new Object[] {this.maybeSerialize(arg1), this.maybeSerialize(arg2)},
-        null
-      );
+      this.log(null, LocationAwareLogger.TRACE_INT, format, arg1, arg2);
     } else {
       this.logger.trace(format, this.maybeSerialize(arg1), this.maybeSerialize(arg2));
     }
@@ -219,14 +219,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isTraceEnabled()) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        null,
-        FQCN,
-        LocationAwareLogger.TRACE_INT,
-        format,
-        this.maybeSerialize(arguments),
-        null
-      );
+      this.log(null, LocationAwareLogger.TRACE_INT, format, arguments);
     } else {
       this.logger.trace(format, this.maybeSerialize(arguments));
     }
@@ -273,14 +266,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isTraceEnabled(marker)) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        marker,
-        FQCN,
-        LocationAwareLogger.TRACE_INT,
-        format,
-        new Object[] {this.maybeSerialize(arg)},
-        null
-      );
+      this.log(marker, LocationAwareLogger.TRACE_INT, format, arg);
     } else {
       this.logger.trace(marker, format, this.maybeSerialize(arg));
     }
@@ -291,14 +277,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isTraceEnabled(marker)) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        marker,
-        FQCN,
-        LocationAwareLogger.TRACE_INT,
-        format,
-        new Object[] {this.maybeSerialize(arg1), this.maybeSerialize(arg2)},
-        null
-      );
+      this.log(marker, LocationAwareLogger.TRACE_INT, format, arg1, arg2);
     } else {
       this.logger.trace(marker, format, this.maybeSerialize(arg1), this.maybeSerialize(arg2));
     }
@@ -309,14 +288,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isTraceEnabled(marker)) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        marker,
-        FQCN,
-        LocationAwareLogger.TRACE_INT,
-        format,
-        this.maybeSerialize(argArray),
-        null
-      );
+      this.log(marker, LocationAwareLogger.TRACE_INT, format, argArray);
     } else {
       this.logger.trace(marker, format, this.maybeSerialize(argArray));
     }
@@ -363,14 +335,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isDebugEnabled()) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        null,
-        FQCN,
-        LocationAwareLogger.DEBUG_INT,
-        format,
-        new Object[] {this.maybeSerialize(arg)},
-        null
-      );
+      this.log(null, LocationAwareLogger.DEBUG_INT, format, arg);
     } else {
       this.logger.debug(format, this.maybeSerialize(arg));
     }
@@ -381,14 +346,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isDebugEnabled()) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        null,
-        FQCN,
-        LocationAwareLogger.DEBUG_INT,
-        format,
-        new Object[] {this.maybeSerialize(arg1), this.maybeSerialize(arg2)},
-        null
-      );
+      this.log(null, LocationAwareLogger.DEBUG_INT, format, arg1, arg2);
     } else {
       this.logger.debug(format, this.maybeSerialize(arg1), this.maybeSerialize(arg2));
     }
@@ -399,14 +357,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isDebugEnabled()) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        null,
-        FQCN,
-        LocationAwareLogger.DEBUG_INT,
-        format,
-        this.maybeSerialize(arguments),
-        null
-      );
+      this.log(null, LocationAwareLogger.DEBUG_INT, format, arguments);
     } else {
       this.logger.debug(format, this.maybeSerialize(arguments));
     }
@@ -453,14 +404,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isDebugEnabled(marker)) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        marker,
-        FQCN,
-        LocationAwareLogger.DEBUG_INT,
-        format,
-        new Object[] {this.maybeSerialize(arg)},
-        null
-      );
+      this.log(marker, LocationAwareLogger.DEBUG_INT, format, arg);
     } else {
       this.logger.debug(marker, format, this.maybeSerialize(arg));
     }
@@ -471,14 +415,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isDebugEnabled(marker)) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        marker,
-        FQCN,
-        LocationAwareLogger.DEBUG_INT,
-        format,
-        new Object[] {this.maybeSerialize(arg1), this.maybeSerialize(arg2)},
-        null
-      );
+      this.log(marker, LocationAwareLogger.DEBUG_INT, format, arg1, arg2);
     } else {
       this.logger.debug(marker, format, this.maybeSerialize(arg1), this.maybeSerialize(arg2));
     }
@@ -489,14 +426,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isDebugEnabled(marker)) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        marker,
-        FQCN,
-        LocationAwareLogger.DEBUG_INT,
-        format,
-        this.maybeSerialize(argArray),
-        null
-      );
+      this.log(marker, LocationAwareLogger.DEBUG_INT, format, argArray);
     } else {
       this.logger.debug(marker, format, this.maybeSerialize(argArray));
     }
@@ -543,14 +473,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isInfoEnabled()) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        null,
-        FQCN,
-        LocationAwareLogger.INFO_INT,
-        format,
-        new Object[] {this.maybeSerialize(arg)},
-        null
-      );
+      this.log(null, LocationAwareLogger.INFO_INT, format, arg);
     } else {
       this.logger.info(format, this.maybeSerialize(arg));
     }
@@ -561,14 +484,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isInfoEnabled()) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        null,
-        FQCN,
-        LocationAwareLogger.INFO_INT,
-        format,
-        new Object[] {this.maybeSerialize(arg1), this.maybeSerialize(arg2)},
-        null
-      );
+      this.log(null, LocationAwareLogger.INFO_INT, format, arg1, arg2);
     } else {
       this.logger.info(format, this.maybeSerialize(arg1), this.maybeSerialize(arg2));
     }
@@ -579,14 +495,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isInfoEnabled()) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        null,
-        FQCN,
-        LocationAwareLogger.INFO_INT,
-        format,
-        this.maybeSerialize(arguments),
-        null
-      );
+      this.log(null, LocationAwareLogger.INFO_INT, format, arguments);
     } else {
       this.logger.info(format, this.maybeSerialize(arguments));
     }
@@ -633,14 +542,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isInfoEnabled(marker)) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        marker,
-        FQCN,
-        LocationAwareLogger.INFO_INT,
-        format,
-        new Object[] {this.maybeSerialize(arg)},
-        null
-      );
+      this.log(marker, LocationAwareLogger.INFO_INT, format, arg);
     } else {
       this.logger.info(marker, format, this.maybeSerialize(arg));
     }
@@ -651,14 +553,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isInfoEnabled(marker)) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        marker,
-        FQCN,
-        LocationAwareLogger.INFO_INT,
-        format,
-        new Object[] {this.maybeSerialize(arg1), this.maybeSerialize(arg2)},
-        null
-      );
+      this.log(marker, LocationAwareLogger.INFO_INT, format, arg1, arg2);
     } else {
       this.logger.info(marker, format, this.maybeSerialize(arg1), this.maybeSerialize(arg2));
     }
@@ -669,14 +564,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isInfoEnabled(marker)) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        marker,
-        FQCN,
-        LocationAwareLogger.INFO_INT,
-        format,
-        this.maybeSerialize(argArray),
-        null
-      );
+      this.log(marker, LocationAwareLogger.INFO_INT, format, argArray);
     } else {
       this.logger.info(marker, format, this.maybeSerialize(argArray));
     }
@@ -723,14 +611,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isWarnEnabled()) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        null,
-        FQCN,
-        LocationAwareLogger.WARN_INT,
-        format,
-        new Object[] {this.maybeSerialize(arg)},
-        null
-      );
+      this.log(null, LocationAwareLogger.WARN_INT, format, arg);
     } else {
       this.logger.warn(format, this.maybeSerialize(arg));
     }
@@ -741,14 +622,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isWarnEnabled()) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        null,
-        FQCN,
-        LocationAwareLogger.WARN_INT,
-        format,
-        new Object[] {this.maybeSerialize(arg1), this.maybeSerialize(arg2)},
-        null
-      );
+      this.log(null, LocationAwareLogger.WARN_INT, format, arg1, arg2);
     } else {
       this.logger.warn(format, this.maybeSerialize(arg1), this.maybeSerialize(arg2));
     }
@@ -759,14 +633,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isWarnEnabled()) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        null,
-        FQCN,
-        LocationAwareLogger.WARN_INT,
-        format,
-        this.maybeSerialize(arguments),
-        null
-      );
+      this.log(null, LocationAwareLogger.WARN_INT, format, arguments);
     } else {
       this.logger.warn(format, this.maybeSerialize(arguments));
     }
@@ -813,14 +680,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isWarnEnabled(marker)) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        marker,
-        FQCN,
-        LocationAwareLogger.WARN_INT,
-        format,
-        new Object[] {this.maybeSerialize(arg)},
-        null
-      );
+      this.log(marker, LocationAwareLogger.WARN_INT, format, arg);
     } else {
       this.logger.warn(marker, format, this.maybeSerialize(arg));
     }
@@ -831,14 +691,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isWarnEnabled(marker)) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        marker,
-        FQCN,
-        LocationAwareLogger.WARN_INT,
-        format,
-        new Object[] {this.maybeSerialize(arg1), this.maybeSerialize(arg2)},
-        null
-      );
+      this.log(marker, LocationAwareLogger.WARN_INT, format, arg1, arg2);
     } else {
       this.logger.warn(marker, format, this.maybeSerialize(arg1), this.maybeSerialize(arg2));
     }
@@ -849,14 +702,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isWarnEnabled(marker)) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        marker,
-        FQCN,
-        LocationAwareLogger.WARN_INT,
-        format,
-        this.maybeSerialize(argArray),
-        null
-      );
+      this.log(marker, LocationAwareLogger.WARN_INT, format, argArray);
     } else {
       this.logger.warn(marker, format, this.maybeSerialize(argArray));
     }
@@ -903,14 +749,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isErrorEnabled()) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        null,
-        FQCN,
-        LocationAwareLogger.ERROR_INT,
-        format,
-        new Object[] {this.maybeSerialize(arg)},
-        null
-      );
+      this.log(null, LocationAwareLogger.ERROR_INT, format, arg);
     } else {
       this.logger.error(format, this.maybeSerialize(arg));
     }
@@ -921,14 +760,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isErrorEnabled()) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        null,
-        FQCN,
-        LocationAwareLogger.ERROR_INT,
-        format,
-        new Object[] {this.maybeSerialize(arg1), this.maybeSerialize(arg2)},
-        null
-      );
+      this.log(null, LocationAwareLogger.ERROR_INT, format, arg1, arg2);
     } else {
       this.logger.error(format, this.maybeSerialize(arg1), this.maybeSerialize(arg2));
     }
@@ -939,14 +771,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isErrorEnabled()) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        null,
-        FQCN,
-        LocationAwareLogger.ERROR_INT,
-        format,
-        this.maybeSerialize(arguments),
-        null
-      );
+      this.log(null, LocationAwareLogger.ERROR_INT, format, arguments);
     } else {
       this.logger.error(format, this.maybeSerialize(arguments));
     }
@@ -993,14 +818,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isErrorEnabled(marker)) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        marker,
-        FQCN,
-        LocationAwareLogger.ERROR_INT,
-        format,
-        new Object[] {this.maybeSerialize(arg)},
-        null
-      );
+      this.log(marker, LocationAwareLogger.ERROR_INT, format, arg);
     } else {
       this.logger.error(marker, format, this.maybeSerialize(arg));
     }
@@ -1011,14 +829,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isErrorEnabled(marker)) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        marker,
-        FQCN,
-        LocationAwareLogger.ERROR_INT,
-        format,
-        new Object[] {this.maybeSerialize(arg1), this.maybeSerialize(arg2)},
-        null
-      );
+      this.log(marker, LocationAwareLogger.ERROR_INT, format, arg1, arg2);
     } else {
       this.logger.error(marker, format, this.maybeSerialize(arg1), this.maybeSerialize(arg2));
     }
@@ -1029,14 +840,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isErrorEnabled(marker)) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        marker,
-        FQCN,
-        LocationAwareLogger.ERROR_INT,
-        format,
-        this.maybeSerialize(argArray),
-        null
-      );
+      this.log(marker, LocationAwareLogger.ERROR_INT, format, argArray);
     } else {
       this.logger.error(marker, format, this.maybeSerialize(argArray));
     }
@@ -1085,14 +889,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isTraceEnabled()) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        null,
-        FQCN,
-        LocationAwareLogger.TRACE_INT,
-        this.serialize(format),
-        new Object[] {this.maybeSerialize(arg)},
-        null
-      );
+      this.log(null, LocationAwareLogger.TRACE_INT, this.serialize(format), arg);
     } else {
       this.logger.trace(this.serialize(format), this.maybeSerialize(arg));
     }
@@ -1103,14 +900,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isTraceEnabled()) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        null,
-        FQCN,
-        LocationAwareLogger.TRACE_INT,
-        this.serialize(format),
-        new Object[] {this.maybeSerialize(arg1), this.maybeSerialize(arg2)},
-        null
-      );
+      this.log(null, LocationAwareLogger.TRACE_INT, this.serialize(format), arg1, arg2);
     } else {
       this.logger.trace(this.serialize(format), this.maybeSerialize(arg1), this.maybeSerialize(arg2));
     }
@@ -1121,14 +911,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isTraceEnabled()) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        null,
-        FQCN,
-        LocationAwareLogger.TRACE_INT,
-        this.serialize(format),
-        this.maybeSerialize(arguments),
-        null
-      );
+      this.log(null, LocationAwareLogger.TRACE_INT, this.serialize(format), arguments);
     } else {
       this.logger.trace(this.serialize(format), this.maybeSerialize(arguments));
     }
@@ -1175,14 +958,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isTraceEnabled(marker)) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        marker,
-        FQCN,
-        LocationAwareLogger.TRACE_INT,
-        this.serialize(format),
-        new Object[] {this.maybeSerialize(arg)},
-        null
-      );
+      this.log(marker, LocationAwareLogger.TRACE_INT, this.serialize(format), arg);
     } else {
       this.logger.trace(marker, this.serialize(format), this.maybeSerialize(arg));
     }
@@ -1193,14 +969,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isTraceEnabled(marker)) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        marker,
-        FQCN,
-        LocationAwareLogger.TRACE_INT,
-        this.serialize(format),
-        new Object[] {this.maybeSerialize(arg1), this.maybeSerialize(arg2)},
-        null
-      );
+      this.log(marker, LocationAwareLogger.TRACE_INT, this.serialize(format), arg1, arg2);
     } else {
       this.logger.trace(marker, this.serialize(format), this.maybeSerialize(arg1), this.maybeSerialize(arg2));
     }
@@ -1211,14 +980,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isTraceEnabled(marker)) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        marker,
-        FQCN,
-        LocationAwareLogger.TRACE_INT,
-        this.serialize(format),
-        this.maybeSerialize(argArray),
-        null
-      );
+      this.log(marker, LocationAwareLogger.TRACE_INT, this.serialize(format), argArray);
     } else {
       this.logger.trace(marker, this.serialize(format), this.maybeSerialize(argArray));
     }
@@ -1265,14 +1027,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isDebugEnabled()) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        null,
-        FQCN,
-        LocationAwareLogger.DEBUG_INT,
-        this.serialize(format),
-        new Object[] {this.maybeSerialize(arg)},
-        null
-      );
+      this.log(null, LocationAwareLogger.DEBUG_INT, this.serialize(format), arg);
     } else {
       this.logger.debug(this.serialize(format), this.maybeSerialize(arg));
     }
@@ -1283,14 +1038,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isDebugEnabled()) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        null,
-        FQCN,
-        LocationAwareLogger.DEBUG_INT,
-        this.serialize(format),
-        new Object[] {this.maybeSerialize(arg1), this.maybeSerialize(arg2)},
-        null
-      );
+      this.log(null, LocationAwareLogger.DEBUG_INT, this.serialize(format), arg1, arg2);
     } else {
       this.logger.debug(this.serialize(format), this.maybeSerialize(arg1), this.maybeSerialize(arg2));
     }
@@ -1301,14 +1049,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isDebugEnabled()) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        null,
-        FQCN,
-        LocationAwareLogger.DEBUG_INT,
-        this.serialize(format),
-        this.maybeSerialize(arguments),
-        null
-      );
+      this.log(null, LocationAwareLogger.DEBUG_INT, this.serialize(format), arguments);
     } else {
       this.logger.debug(this.serialize(format), this.maybeSerialize(arguments));
     }
@@ -1355,14 +1096,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isDebugEnabled(marker)) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        marker,
-        FQCN,
-        LocationAwareLogger.DEBUG_INT,
-        this.serialize(format),
-        new Object[] {this.maybeSerialize(arg)},
-        null
-      );
+      this.log(marker, LocationAwareLogger.DEBUG_INT, this.serialize(format), arg);
     } else {
       this.logger.debug(marker, this.serialize(format), this.maybeSerialize(arg));
     }
@@ -1373,14 +1107,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isDebugEnabled(marker)) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        marker,
-        FQCN,
-        LocationAwareLogger.DEBUG_INT,
-        this.serialize(format),
-        new Object[] {this.maybeSerialize(arg1), this.maybeSerialize(arg2)},
-        null
-      );
+      this.log(marker, LocationAwareLogger.DEBUG_INT, this.serialize(format), arg1, arg2);
     } else {
       this.logger.debug(marker, this.serialize(format), this.maybeSerialize(arg1), this.maybeSerialize(arg2));
     }
@@ -1391,14 +1118,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isDebugEnabled(marker)) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        marker,
-        FQCN,
-        LocationAwareLogger.DEBUG_INT,
-        this.serialize(format),
-        this.maybeSerialize(argArray),
-        null
-      );
+      this.log(marker, LocationAwareLogger.DEBUG_INT, this.serialize(format), argArray);
     } else {
       this.logger.debug(marker, this.serialize(format), this.maybeSerialize(argArray));
     }
@@ -1445,14 +1165,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isInfoEnabled()) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        null,
-        FQCN,
-        LocationAwareLogger.INFO_INT,
-        this.serialize(format),
-        new Object[] {this.maybeSerialize(arg)},
-        null
-      );
+      this.log(null, LocationAwareLogger.INFO_INT, this.serialize(format), arg);
     } else {
       this.logger.info(this.serialize(format), this.maybeSerialize(arg));
     }
@@ -1463,14 +1176,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isInfoEnabled()) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        null,
-        FQCN,
-        LocationAwareLogger.INFO_INT,
-        this.serialize(format),
-        new Object[] {this.maybeSerialize(arg1), this.maybeSerialize(arg2)},
-        null
-      );
+      this.log(null, LocationAwareLogger.INFO_INT, this.serialize(format), arg1, arg2);
     } else {
       this.logger.info(this.serialize(format), this.maybeSerialize(arg1), this.maybeSerialize(arg2));
     }
@@ -1481,14 +1187,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isInfoEnabled()) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        null,
-        FQCN,
-        LocationAwareLogger.INFO_INT,
-        this.serialize(format),
-        this.maybeSerialize(arguments),
-        null
-      );
+      this.log(null, LocationAwareLogger.INFO_INT, this.serialize(format), arguments);
     } else {
       this.logger.info(this.serialize(format), this.maybeSerialize(arguments));
     }
@@ -1535,14 +1234,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isInfoEnabled(marker)) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        marker,
-        FQCN,
-        LocationAwareLogger.INFO_INT,
-        this.serialize(format),
-        new Object[] {this.maybeSerialize(arg)},
-        null
-      );
+      this.log(marker, LocationAwareLogger.INFO_INT, this.serialize(format), arg);
     } else {
       this.logger.info(marker, this.serialize(format), this.maybeSerialize(arg));
     }
@@ -1553,14 +1245,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isInfoEnabled(marker)) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        marker,
-        FQCN,
-        LocationAwareLogger.INFO_INT,
-        this.serialize(format),
-        new Object[] {this.maybeSerialize(arg1), this.maybeSerialize(arg2)},
-        null
-      );
+      this.log(marker, LocationAwareLogger.INFO_INT, this.serialize(format), arg1, arg2);
     } else {
       this.logger.info(marker, this.serialize(format), this.maybeSerialize(arg1), this.maybeSerialize(arg2));
     }
@@ -1571,14 +1256,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isInfoEnabled(marker)) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        marker,
-        FQCN,
-        LocationAwareLogger.INFO_INT,
-        this.serialize(format),
-        this.maybeSerialize(argArray),
-        null
-      );
+      this.log(marker, LocationAwareLogger.INFO_INT, this.serialize(format), argArray);
     } else {
       this.logger.info(marker, this.serialize(format), this.maybeSerialize(argArray));
     }
@@ -1625,14 +1303,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isWarnEnabled()) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        null,
-        FQCN,
-        LocationAwareLogger.WARN_INT,
-        this.serialize(format),
-        new Object[] {this.maybeSerialize(arg)},
-        null
-      );
+      this.log(null, LocationAwareLogger.WARN_INT, this.serialize(format), arg);
     } else {
       this.logger.warn(this.serialize(format), this.maybeSerialize(arg));
     }
@@ -1643,14 +1314,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isWarnEnabled()) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        null,
-        FQCN,
-        LocationAwareLogger.WARN_INT,
-        this.serialize(format),
-        new Object[] {this.maybeSerialize(arg1), this.maybeSerialize(arg2)},
-        null
-      );
+      this.log(null, LocationAwareLogger.WARN_INT, this.serialize(format), arg1, arg2);
     } else {
       this.logger.warn(this.serialize(format), this.maybeSerialize(arg1), this.maybeSerialize(arg2));
     }
@@ -1661,14 +1325,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isWarnEnabled()) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        null,
-        FQCN,
-        LocationAwareLogger.WARN_INT,
-        this.serialize(format),
-        this.maybeSerialize(arguments),
-        null
-      );
+      this.log(null, LocationAwareLogger.WARN_INT, this.serialize(format), arguments);
     } else {
       this.logger.warn(this.serialize(format), this.maybeSerialize(arguments));
     }
@@ -1715,14 +1372,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isWarnEnabled(marker)) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        marker,
-        FQCN,
-        LocationAwareLogger.WARN_INT,
-        this.serialize(format),
-        new Object[] {this.maybeSerialize(arg)},
-        null
-      );
+      this.log(marker, LocationAwareLogger.WARN_INT, this.serialize(format), arg);
     } else {
       this.logger.warn(marker, this.serialize(format), this.maybeSerialize(arg));
     }
@@ -1733,14 +1383,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isWarnEnabled(marker)) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        marker,
-        FQCN,
-        LocationAwareLogger.WARN_INT,
-        this.serialize(format),
-        new Object[] {this.maybeSerialize(arg1), this.maybeSerialize(arg2)},
-        null
-      );
+      this.log(marker, LocationAwareLogger.WARN_INT, this.serialize(format), arg1, arg2);
     } else {
       this.logger.warn(marker, this.serialize(format), this.maybeSerialize(arg1), this.maybeSerialize(arg2));
     }
@@ -1751,14 +1394,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isWarnEnabled(marker)) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        marker,
-        FQCN,
-        LocationAwareLogger.WARN_INT,
-        this.serialize(format),
-        this.maybeSerialize(argArray),
-        null
-      );
+      this.log(marker, LocationAwareLogger.WARN_INT, this.serialize(format), argArray);
     } else {
       this.logger.warn(marker, this.serialize(format), this.maybeSerialize(argArray));
     }
@@ -1805,14 +1441,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isErrorEnabled()) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        null,
-        FQCN,
-        LocationAwareLogger.ERROR_INT,
-        this.serialize(format),
-        new Object[] {this.maybeSerialize(arg)},
-        null
-      );
+      this.log(null, LocationAwareLogger.ERROR_INT, this.serialize(format), arg);
     } else {
       this.logger.error(this.serialize(format), this.maybeSerialize(arg));
     }
@@ -1823,14 +1452,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isErrorEnabled()) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        null,
-        FQCN,
-        LocationAwareLogger.ERROR_INT,
-        this.serialize(format),
-        new Object[] {this.maybeSerialize(arg1), this.maybeSerialize(arg2)},
-        null
-      );
+      this.log(null, LocationAwareLogger.ERROR_INT, this.serialize(format), arg1, arg2);
     } else {
       this.logger.error(this.serialize(format), this.maybeSerialize(arg1), this.maybeSerialize(arg2));
     }
@@ -1841,14 +1463,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isErrorEnabled()) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        null,
-        FQCN,
-        LocationAwareLogger.ERROR_INT,
-        this.serialize(format),
-        this.maybeSerialize(arguments),
-        null
-      );
+      this.log(null, LocationAwareLogger.ERROR_INT, this.serialize(format), arguments);
     } else {
       this.logger.error(this.serialize(format), this.maybeSerialize(arguments));
     }
@@ -1895,14 +1510,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isErrorEnabled(marker)) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        marker,
-        FQCN,
-        LocationAwareLogger.ERROR_INT,
-        this.serialize(format),
-        new Object[] {this.maybeSerialize(arg)},
-        null
-      );
+      this.log(marker, LocationAwareLogger.ERROR_INT, this.serialize(format), arg);
     } else {
       this.logger.error(marker, this.serialize(format), this.maybeSerialize(arg));
     }
@@ -1913,14 +1521,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isErrorEnabled(marker)) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        marker,
-        FQCN,
-        LocationAwareLogger.ERROR_INT,
-        this.serialize(format),
-        new Object[] {this.maybeSerialize(arg1), this.maybeSerialize(arg2)},
-        null
-      );
+      this.log(marker, LocationAwareLogger.ERROR_INT, this.serialize(format), arg1, arg2);
     } else {
       this.logger.error(marker, this.serialize(format), this.maybeSerialize(arg1), this.maybeSerialize(arg2));
     }
@@ -1931,14 +1532,7 @@ final class WrappingComponentLoggerImpl implements ComponentLogger {
     if (!this.isErrorEnabled(marker)) return;
 
     if (this.isLocationAware) {
-      ((LocationAwareLogger) this.logger).log(
-        marker,
-        FQCN,
-        LocationAwareLogger.ERROR_INT,
-        this.serialize(format),
-        this.maybeSerialize(argArray),
-        null
-      );
+      this.log(marker, LocationAwareLogger.ERROR_INT, this.serialize(format), argArray);
     } else {
       this.logger.error(marker, this.serialize(format), this.maybeSerialize(argArray));
     }
