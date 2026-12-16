@@ -25,6 +25,8 @@ package net.kyori.adventure.text.logger.slf4j;
 
 import java.io.Serial;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.flattener.ComponentFlattener;
+import net.kyori.adventure.util.ComponentMessageThrowable;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Marker;
@@ -33,9 +35,17 @@ import org.slf4j.helpers.LegacyAbstractLogger;
 import org.slf4j.spi.LocationAwareLogger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 final class LocationAwareLoggerTest {
+  private static String plain(final Component component) {
+    final StringBuilder builder = new StringBuilder();
+    ComponentFlattener.basic().flatten(component, builder::append);
+    return builder.toString();
+  }
+
   @Test
   void testThrowableCandidateIsPassedToLocationAwareLogger() {
     final TestLogger backing = new TestLogger();
@@ -49,13 +59,75 @@ final class LocationAwareLoggerTest {
     assertEquals("the config", backing.arguments[0]);
   }
 
-  static final class TestLogger extends LegacyAbstractLogger implements LocationAwareLogger {
+  @Test
+  void testComponentArgumentsAreSerializedForLocationAwareLogger() {
+    final TestLogger backing = new TestLogger();
+    final ComponentLogger logger = new WrappingComponentLoggerImpl(backing, LocationAwareLoggerTest::plain);
+
+    logger.info("Hello {}", Component.text("friend"));
+    assertEquals(1, backing.arguments.length);
+    assertEquals("friend", backing.arguments[0]);
+
+    logger.info("Hello {} {} {}", Component.text("a"), Component.text("b"), Component.text("c"));
+    assertEquals(3, backing.arguments.length);
+    assertEquals("a", backing.arguments[0]);
+    assertEquals("b", backing.arguments[1]);
+    assertEquals("c", backing.arguments[2]);
+  }
+
+  @Test
+  void testComponentArgumentsAreSerializedForPlainLogger() {
+    final PlainTestLogger backing = new PlainTestLogger();
+    final ComponentLogger logger = new WrappingComponentLoggerImpl(backing, LocationAwareLoggerTest::plain);
+
+    logger.info("Hello {}", Component.text("friend"));
+    assertEquals(1, backing.arguments.length);
+    assertEquals("friend", backing.arguments[0]);
+
+    logger.info("Hello {} {} {}", Component.text("a"), Component.text("b"), Component.text("c"));
+    assertEquals(3, backing.arguments.length);
+    assertEquals("a", backing.arguments[0]);
+    assertEquals("b", backing.arguments[1]);
+    assertEquals("c", backing.arguments[2]);
+  }
+
+  @Test
+  void testTrailingComponentMessageThrowableIsUnpackedAndSerialized() {
+    final TestLogger backing = new TestLogger();
+    final ComponentLogger logger = new WrappingComponentLoggerImpl(backing, LocationAwareLoggerTest::plain);
+    final Throwable thrown = new ComponentMessageException(Component.text("kaboom"));
+
+    logger.error("Failed to load {}", "the config", thrown);
+
+    assertEquals(1, backing.arguments.length);
+    assertEquals("the config", backing.arguments[0]);
+    assertNotSame(thrown, backing.throwable);
+    assertInstanceOf(UnpackedComponentThrowable.class, backing.throwable);
+    assertEquals("kaboom", backing.throwable.getMessage());
+  }
+
+  static final class ComponentMessageException extends RuntimeException implements ComponentMessageThrowable {
+    @Serial private static final long serialVersionUID = 1L;
+    private final Component componentMessage;
+
+    ComponentMessageException(final Component componentMessage) {
+      super("plain message");
+      this.componentMessage = componentMessage;
+    }
+
+    @Override
+    public @Nullable Component componentMessage() {
+      return this.componentMessage;
+    }
+  }
+
+  abstract static class BaseTestLogger extends LegacyAbstractLogger {
     @Serial private static final long serialVersionUID = 1L;
 
     @Nullable Throwable throwable;
     Object @Nullable [] arguments;
 
-    TestLogger() {
+    BaseTestLogger() {
       this.name = "test";
     }
 
@@ -86,7 +158,7 @@ final class LocationAwareLoggerTest {
 
     @Override
     protected String getFullyQualifiedCallerName() {
-      return TestLogger.class.getName();
+      return BaseTestLogger.class.getName();
     }
 
     @Override
@@ -94,11 +166,16 @@ final class LocationAwareLoggerTest {
       this.arguments = arguments;
       this.throwable = throwable;
     }
+  }
 
+  static final class TestLogger extends BaseTestLogger implements LocationAwareLogger {
     @Override
     public void log(final @Nullable Marker marker, final String fqcn, final int level, final String message, final @Nullable Object[] argArray, final @Nullable Throwable t) {
       this.arguments = argArray;
       this.throwable = t;
     }
+  }
+
+  static final class PlainTestLogger extends BaseTestLogger {
   }
 }
