@@ -143,6 +143,12 @@ final class ComponentCompaction {
       i++;
     }
 
+    // Dropping empty children or joining neighbors can leave just one compacted child.
+    if (childrenToAppend.size() == 1 && isText(optimized) && ((TextComponent) optimized).content().isEmpty()) {
+      final Component child = childrenToAppend.getFirst();
+      return child.style(child.style().merge(optimized.style(), Style.Merge.Strategy.IF_ABSENT_ON_TARGET));
+    }
+
     // no children, style can be further simplified if self is blank
     if (childrenToAppend.isEmpty() && isBlank(optimized)) {
       optimized = optimized.style(simplifyStyleForBlank(optimized.style(), parentStyle));

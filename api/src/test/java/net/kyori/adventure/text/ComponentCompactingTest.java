@@ -195,6 +195,24 @@ class ComponentCompactingTest {
   @TestFactory
   Stream<DynamicTest> testCompactWithEmptyComponentsInHierarchy() {
     return Stream.of(
+      dynamicTest("only one child remains after dropping empty text", () -> {
+        final Component child = text("Hello", NamedTextColor.BLUE);
+        final Component input = text().color(NamedTextColor.GREEN)
+          .decorate(TextDecoration.BOLD)
+          .append(text().decorate(TextDecoration.ITALIC))
+          .append(child)
+          .build();
+        final Component compacted = input.compact();
+        assertEquals(child.decorate(TextDecoration.BOLD), compacted);
+        assertEquals(compacted, compacted.compact());
+      }),
+      dynamicTest("adjacent children combine into a single child", () -> {
+        final Component input = text()
+          .append(text("Hello ", NamedTextColor.BLUE))
+          .append(text("World!", NamedTextColor.BLUE))
+          .build();
+        assertEquals(text("Hello World!", NamedTextColor.BLUE), input.compact());
+      }),
       dynamicTest("1", () -> {
         final Component component = text().content("Hello ").append(text().append(text("World!"))).build();
         assertEquals(text("Hello World!"), component.compact());
