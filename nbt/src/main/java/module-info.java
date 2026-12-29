@@ -6,7 +6,7 @@
  */
 module net.kyori.adventure.nbt {
   requires transitive org.jspecify;
-  requires transitive org.jetbrains.annotations;
+  requires transitive static org.jetbrains.annotations;
 
   exports net.kyori.adventure.nbt;
 }

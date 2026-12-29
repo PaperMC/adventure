@@ -7,7 +7,7 @@
 module net.kyori.adventure.api {
   requires transitive net.kyori.adventure.key;
   requires transitive org.jspecify;
-  requires transitive org.jetbrains.annotations;
+  requires transitive static org.jetbrains.annotations;
 
   exports net.kyori.adventure;
   exports net.kyori.adventure.audience;
